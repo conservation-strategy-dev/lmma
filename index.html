@@ -34,15 +34,44 @@
 
             <section class="results-section" id="results">
                 <h2>Results</h2>
-                <div class="total-value">
-                    <p class="label">Total Ecosystem Services Value</p>
-                    <p class="value" id="total-value">$0</p>
-                    <p class="per-year">per year</p>
-                </div>
+                <div class="results-grid">
+                    <!-- WIO Values Column -->
+                    <div class="results-column">
+                        <h3 class="column-title">WIO Values</h3>
+                        <div class="total-value">
+                            <p class="label">Total Ecosystem Services Value</p>
+                            <p class="value" id="wio-total-value">$0</p>
+                            <p class="per-year">per year</p>
+                        </div>
 
-                <div class="chart-container">
-                    <h3>Ecosystem Services Breakdown</h3>
-                    <canvas id="servicesChart"></canvas>
+                        <div class="chart-container">
+                            <h4>Ecosystem Services Breakdown</h4>
+                            <canvas id="wioChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Global Values Column -->
+                    <div class="results-column">
+                        <h3 class="column-title">Global Values</h3>
+                        <div class="total-value">
+                            <p class="label">Total Ecosystem Services Value</p>
+                            <p class="value" id="global-total-value">$0</p>
+                            <p class="per-year">per year</p>
+                        </div>
+
+                        <div class="chart-container">
+                            <h4>Ecosystem Services Breakdown</h4>
+                            <canvas id="globalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-footnote">
+                    <p class="footnote-title"><strong>Note:</strong></p>
+                    <ul>
+                        <li>Global values have a considerably higher figure, partly because the ecosystem per unit values are based on many observations. This incorporates greater variability, including high-value studies from diverse contexts and enabling inclusion of outlier high values that smaller samples might exclude due to limited geographic or methodological scope.</li>
+                        <li>There were limited ecosystem per unit WIO values hence the results are only limited to two ecosystem services.</li>
+                    </ul>
                 </div>
             </section>
         </main>

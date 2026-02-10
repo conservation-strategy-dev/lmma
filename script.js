@@ -1,41 +1,47 @@
-// Real data from CSV (Average Int$/ha/year)
-const ecosystemData = {
+// WIO-specific data from CSV (Average Int$/ha/year)
+const wioData = {
     'Mangroves': [
         {
             service: 'Climate regulation',
             seea: 'Global climate regulation services',
             specific: 'carbon sequestration',
-            value: 749
+            value: 908,
+            dataPoints: 6
         },
         {
             service: 'Erosion prevention',
             seea: 'Soil erosion control services',
             specific: 'Protection against coastal erosion and shoreline protection',
-            value: 3058
+            value: 3706,
+            dataPoints: 8
         },
         {
             service: 'Food',
             seea: 'Wild fish and other natural aquatic biomass provisioning services',
             specific: 'Fisheries',
-            value: 493
+            value: 597,
+            dataPoints: 10
         },
         {
             service: 'Moderation of extreme events',
             seea: 'Not specified',
             specific: 'Coastal protection services',
-            value: 111
+            value: 135,
+            dataPoints: 4
         },
         {
             service: 'Opportunities for recreation and tourism',
             seea: 'Recreation-related services; Education, scientific and research services',
             specific: 'Recreation and research',
-            value: 218
+            value: 264,
+            dataPoints: 4
         },
         {
             service: 'Raw materials',
             seea: 'Wood provisioning services',
             specific: 'Provision of timber and firewood',
-            value: 1389
+            value: 1684,
+            dataPoints: 6
         }
     ],
     'Coral reefs': [
@@ -43,47 +49,165 @@ const ecosystemData = {
             service: 'Existence, bequest values',
             seea: 'Ecosystem and species appreciation',
             specific: 'Reef conservation',
-            value: 6293
+            value: 7628,
+            dataPoints: 4
         },
         {
             service: 'Opportunities for recreation and tourism',
             seea: 'Recreation-related services',
             specific: 'Tourism',
-            value: 3664
+            value: 4441,
+            dataPoints: 14
         }
     ]
 };
 
-let servicesChart = null;
+// Global data from WIO-specific and global per unit values CSV (2024 Int$/ha/year)
+const globalData = {
+    'Mangroves': [
+        {
+            service: 'Climate regulation',
+            seea: 'Global climate regulation services',
+            specific: 'carbon sequestration',
+            value: 1667,
+            dataPoints: 42
+        },
+        {
+            service: 'Erosion prevention',
+            seea: 'Soil erosion control services',
+            specific: 'Protection against coastal erosion and shoreline protection',
+            value: 8521,
+            dataPoints: 19
+        },
+        {
+            service: 'Food',
+            seea: 'Wild fish and other natural aquatic biomass provisioning services',
+            specific: 'Fisheries',
+            value: 8232,
+            dataPoints: 215
+        },
+        {
+            service: 'Moderation of extreme events',
+            seea: 'Not specified',
+            specific: 'Coastal protection services',
+            value: 17440,
+            dataPoints: 36
+        },
+        {
+            service: 'Opportunities for recreation and tourism',
+            seea: 'Recreation-related services; Education, scientific and research services',
+            specific: 'Recreation and research',
+            value: 7416,
+            dataPoints: 63
+        },
+        {
+            service: 'Raw materials',
+            seea: 'Wood provisioning services',
+            specific: 'Provision of timber and firewood',
+            value: 6944,
+            dataPoints: 114
+        },
+        {
+            service: 'Existence, bequest values',
+            seea: 'Ecosystem and species appreciation',
+            specific: 'Conservation value',
+            value: 17332,
+            dataPoints: 16
+        }
+    ],
+    'Coral reefs': [
+        {
+            service: 'Existence, bequest values',
+            seea: 'Ecosystem and species appreciation',
+            specific: 'Reef conservation',
+            value: 22780,
+            dataPoints: 108
+        },
+        {
+            service: 'Opportunities for recreation and tourism',
+            seea: 'Recreation-related services',
+            specific: 'Tourism',
+            value: 7601,
+            dataPoints: 205
+        },
+        {
+            service: 'Food',
+            seea: 'Wild fish and other natural aquatic biomass provisioning services',
+            specific: 'Fisheries',
+            value: 898,
+            dataPoints: 68
+        },
+        {
+            service: 'Moderation of extreme events',
+            seea: 'Not specified',
+            specific: 'Coastal protection services',
+            value: 17417,
+            dataPoints: 17
+        },
+        {
+            service: 'Raw materials',
+            seea: 'Wood provisioning services',
+            specific: 'Resource extraction',
+            value: 22441,
+            dataPoints: 4
+        },
+        {
+            service: 'Erosion prevention',
+            seea: 'Soil erosion control services',
+            specific: 'Coastal protection',
+            value: 4143,
+            dataPoints: 11
+        }
+    ]
+};
+
+let wioChart = null;
+let globalChart = null;
 
 function calculateServices() {
     const ecosystemType = document.getElementById('ecosystem-type').value;
     const hectares = parseFloat(document.getElementById('hectares').value) || 0;
 
     // Get data for selected ecosystem
-    const ecosystemServices = ecosystemData[ecosystemType] || [];
+    const wioServices = wioData[ecosystemType] || [];
+    const globalServices = globalData[ecosystemType] || [];
 
-    // Calculate total value for each service
-    const serviceData = ecosystemServices.map(item => ({
+    // Calculate total value for each service - WIO
+    const wioServiceData = wioServices.map(item => ({
         service: item.service,
         seea: item.seea,
         specific: item.specific,
-        value: item.value * hectares
+        value: item.value * hectares,
+        dataPoints: item.dataPoints
     }));
 
-    // Calculate total
-    const totalValue = serviceData.reduce((sum, item) => sum + item.value, 0);
+    // Calculate total value for each service - Global
+    const globalServiceData = globalServices.map(item => ({
+        service: item.service,
+        seea: item.seea,
+        specific: item.specific,
+        value: item.value * hectares,
+        dataPoints: item.dataPoints
+    }));
 
-    // Update total value display
-    document.getElementById('total-value').textContent = 
-        `$${totalValue.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    // Calculate totals
+    const wioTotal = wioServiceData.reduce((sum, item) => sum + item.value, 0);
+    const globalTotal = globalServiceData.reduce((sum, item) => sum + item.value, 0);
 
-    // Update chart
-    updateChart(serviceData);
+    // Update total value displays
+    document.getElementById('wio-total-value').textContent = 
+        `$${wioTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    document.getElementById('global-total-value').textContent = 
+        `$${globalTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+    // Update charts
+    updateChart('wio', wioServiceData);
+    updateChart('global', globalServiceData);
 }
 
-function updateChart(serviceData) {
-    const ctx = document.getElementById('servicesChart').getContext('2d');
+function updateChart(type, serviceData) {
+    const canvasId = type === 'wio' ? 'wioChart' : 'globalChart';
+    const ctx = document.getElementById(canvasId).getContext('2d');
 
     // Filter out zero values
     const filteredData = serviceData.filter(item => item.value > 0);
@@ -91,6 +215,7 @@ function updateChart(serviceData) {
     const labels = filteredData.map(item => item.service);
     const data = filteredData.map(item => item.value);
     const seeaInfo = filteredData.map(item => item.seea);
+    const dataPointsInfo = filteredData.map(item => item.dataPoints);
 
     // Color palette
     const colors = [
@@ -107,12 +232,13 @@ function updateChart(serviceData) {
     ];
 
     // Destroy previous chart if it exists
-    if (servicesChart) {
-        servicesChart.destroy();
+    const chartRef = type === 'wio' ? wioChart : globalChart;
+    if (chartRef) {
+        chartRef.destroy();
     }
 
     // Create new chart
-    servicesChart = new Chart(ctx, {
+    const newChart = new Chart(ctx, {
         type: 'pie',
         data: {
             labels: labels,
@@ -150,13 +276,24 @@ function updateChart(serviceData) {
                         },
                         afterLabel: function(context) {
                             const seea = seeaInfo[context.dataIndex];
-                            return `SEEA: ${seea}`;
+                            const dataPoints = dataPointsInfo[context.dataIndex];
+                            return [
+                                `SEEA: ${seea}`,
+                                `Data points: ${dataPoints}`
+                            ];
                         }
                     }
                 }
             }
         }
     });
+
+    // Store the chart reference
+    if (type === 'wio') {
+        wioChart = newChart;
+    } else {
+        globalChart = newChart;
+    }
 }
 
 // Initialize with zero values
