@@ -165,12 +165,39 @@ let wioChart = null;
 let globalChart = null;
 
 function calculateServices() {
-    const ecosystemType = document.getElementById('ecosystem-type').value;
     const hectares = parseFloat(document.getElementById('hectares').value) || 0;
+    
+    // Get selected ecosystems from checkboxes
+    const selectedEcosystems = [];
+    if (document.getElementById('mangroves-check').checked) {
+        selectedEcosystems.push('Mangroves');
+    }
+    if (document.getElementById('coral-check').checked) {
+        selectedEcosystems.push('Coral reefs');
+    }
 
-    // Get data for selected ecosystem
-    const wioServices = wioData[ecosystemType] || [];
-    const globalServices = globalData[ecosystemType] || [];
+    // Combine data from all selected ecosystems
+    let wioServices = [];
+    let globalServices = [];
+    
+    selectedEcosystems.forEach(ecosystem => {
+        if (wioData[ecosystem]) {
+            wioServices = wioServices.concat(
+                wioData[ecosystem].map(item => ({
+                    ...item,
+                    service: `${ecosystem} - ${item.service}`
+                }))
+            );
+        }
+        if (globalData[ecosystem]) {
+            globalServices = globalServices.concat(
+                globalData[ecosystem].map(item => ({
+                    ...item,
+                    service: `${ecosystem} - ${item.service}`
+                }))
+            );
+        }
+    });
 
     // Calculate total value for each service - WIO
     const wioServiceData = wioServices.map(item => ({
@@ -260,7 +287,24 @@ function updateChart(type, serviceData) {
                         font: {
                             size: 12
                         },
-                        color: '#003049'
+                        color: '#003049',
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    },
+                    onClick: function(e, legendItem, legend) {
+                        const index = legendItem.index;
+                        const chart = legend.chart;
+                        const meta = chart.getDatasetMeta(0);
+                        
+                        // Toggle the data visibility
+                        meta.data[index].hidden = !meta.data[index].hidden;
+                        chart.update();
+                    },
+                    onHover: function(e) {
+                        e.native.target.style.cursor = 'pointer';
+                    },
+                    onLeave: function(e) {
+                        e.native.target.style.cursor = 'default';
                     }
                 },
                 tooltip: {

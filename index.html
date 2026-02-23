@@ -3,27 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ecosystem Services Calculator</title>
+    <title>LMMA Ecosystem Services Value Dashboard - CSF</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
+            <div class="logo-container">
+                <img src="img/GLOBAL LOGO CSF HORIZONTAL 2025.png" alt="Conservation Strategy Fund" class="csf-logo">
+            </div>
             <h1>Locally Managed Marine Area (LMMA)</h1>
             <h2 class="subtitle-title">Ecosystem Services Value Dashboard</h2>
-            <p class="subtitle">Calculate the total value of ecosystem services for coastal habitats</p>
+            <p class="subtitle">Calculate the total value of ecosystem services for coastal and nearshore habitats in the Western Indian Ocean (WIO)</p>
+            <p class="data-source">Based on data from Conservation Strategy Fund's "The Feasibility and Valuation for Sustainable Financing of IPLC-Led Marine Conservation in the Western Indian Ocean"</p>
         </header>
 
         <main>
+            <section class="intro-section">
+                <p>Created by Conservation Strategy Fund (CSF) to support the management of coastal habitats in the Western Indian Ocean (WIO), this Dashboard can deliver, in seconds, an estimation of the economic value of the ecosystem services provided by a coastal ecosystem. This estimation serves as strong economic evidence of the high value mangrove and coral reefs provide to local and global human communities. This economic evidence of nature's value can then be integrated into decision-making frameworks within the region, and can serve as justification for the implementation of financial mechanisms such as Payments for Ecosystem Services, to reward the stewardship of these crucial resources and protect them for current and future generations.</p>
+                <p>Please begin by selecting which ecosystem type you are working with (Coral Reefs or Mangroves) and entering the size of the ecosystem you would like to assess. The Dashboard will then provide you with a breakdown of the economic benefits this ecosystem delivers, valued in 2024 USD based on the data from CSF's recent valuation study.</p>
+            </section>
+
             <section class="input-section">
                 <h2>Enter Habitat Data</h2>
                 <div class="input-grid">
                     <div class="input-group">
-                        <label for="ecosystem-type">Select Ecosystem Type</label>
-                        <select id="ecosystem-type" onchange="calculateServices()">
-                            <option value="Mangroves">Mangroves</option>
-                            <option value="Coral reefs">Coral Reefs</option>
-                        </select>
+                        <label>Select Ecosystem Type(s)</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="mangroves-check" value="Mangroves" onchange="calculateServices()">
+                                <span>Mangroves</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="coral-check" value="Coral reefs" onchange="calculateServices()">
+                                <span>Coral Reefs</span>
+                            </label>
+                        </div>
                     </div>
                     <div class="input-group">
                         <label for="hectares">Area (hectares)</label>
@@ -66,18 +81,36 @@
                     </div>
                 </div>
                 
-                <div class="results-footnote">
-                    <p class="footnote-title"><strong>Note:</strong></p>
+                <div class="interactive-note">
+                    <p><em>These charts are interactive! Hover over the section of the pie chart for exact estimates per ecosystem service. Click on one of the ecosystem services below each chart to take them out of the chart.</em></p>
+                </div>
+
+                <div class="about-results">
+                    <h3>About the Results</h3>
+                    <p><strong>Ecosystem-Specific Data:</strong> The tool uses benefit-transfer data tailored to the WIO, providing per-hectare estimates for key services like climate regulation and coastal protection.</p>
+                    <p><strong>Standardized Metrics:</strong> All values are presented in 2024 international dollars (Int$/ha/year), allowing for consistent comparison across different regions and initiatives.</p>
+                    
+                    <h4>Why are there two values?</h4>
+                    <p>Global values have a considerably higher figure, partly because the ecosystem per unit values are based on many observations. This incorporates greater variability, including high-value studies from diverse contexts and enabling inclusion of outlier high values that smaller samples might exclude due to limited geographic or methodological scope. In practice, these could be applied as a minimum and maximum value.</p>
+                    
+                    <h4>Why These Numbers Matter</h4>
+                    <p>Indigenous Peoples and Local Communities (IPLCs) are at the forefront of marine conservation in the WIO through systems like Locally Managed Marine Areas (LMMAs). However, these stewards often bear the direct costs of protection while the economic benefits, from food security to climate resilience, accrue at national and global scales.</p>
+                    <p>By using this dashboard to translate ecological health into economic terms, stakeholders can:</p>
                     <ul>
-                        <li>Global values have a considerably higher figure, partly because the ecosystem per unit values are based on many observations. This incorporates greater variability, including high-value studies from diverse contexts and enabling inclusion of outlier high values that smaller samples might exclude due to limited geographic or methodological scope.</li>
-                        <li>There were limited ecosystem per unit WIO values hence the results are only limited to two ecosystem services.</li>
+                        <li><strong>Build a Business Case for Conservation:</strong> Demonstrate that regulating and protective services (like shoreline protection) often rival or exceed the value of direct resource extraction.</li>
+                        <li><strong>Identify Funding Opportunities:</strong> Use data-driven insights to advocate for sustainable finance mechanisms, such as a regional Conservation Trust Fund (CTF), to support the recurring costs of community-led management.</li>
+                        <li><strong>Empower Local Communities:</strong> Demonstrate the value that locally-led stewardship of these resources is a high-return investment in local livelihoods and global economic resilience.</li>
                     </ul>
                 </div>
             </section>
         </main>
 
         <footer>
-            <p>&copy; 2026 Ecosystem Services Calculator</p>
+            <div class="data-gap">
+                <h4>Data Gap Acknowledgement</h4>
+                <p>There are limited "ecosystem per unit" values for coral reefs, WIO at this time, therefore the Dashboard is limited to two ecosystems.</p>
+            </div>
+            <p class="copyright">&copy; 2026 Conservation Strategy Fund</p>
         </footer>
     </div>
 
