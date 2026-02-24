@@ -26,57 +26,126 @@
 
             <section class="input-section">
                 <h2>Enter Habitat Data</h2>
-                <div class="input-grid">
-                    <div class="input-group">
-                        <label>Select Ecosystem Type(s)</label>
-                        <div class="checkbox-group">
+                <div class="ecosystem-input-grid">
+                    <div class="ecosystem-input-row">
+                        <div class="ecosystem-checkbox">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="mangroves-check" value="Mangroves" onchange="calculateServices()">
+                                <input type="checkbox" id="mangroves-check" value="Mangroves" onchange="toggleEcosystem('mangroves')">
                                 <span>Mangroves</span>
                             </label>
+                        </div>
+                        <div class="ecosystem-area">
+                            <label for="mangroves-area">Area (hectares)</label>
+                            <input type="number" id="mangroves-area" placeholder="0" min="0" step="0.01" oninput="calculateServices()" disabled>
+                        </div>
+                    </div>
+                    <div class="ecosystem-input-row">
+                        <div class="ecosystem-checkbox">
                             <label class="checkbox-label">
-                                <input type="checkbox" id="coral-check" value="Coral reefs" onchange="calculateServices()">
+                                <input type="checkbox" id="coral-check" value="Coral reefs" onchange="toggleEcosystem('coral')">
                                 <span>Coral Reefs</span>
                             </label>
                         </div>
-                    </div>
-                    <div class="input-group">
-                        <label for="hectares">Area (hectares)</label>
-                        <input type="number" id="hectares" placeholder="0" min="0" step="0.01" oninput="calculateServices()">
+                        <div class="ecosystem-area">
+                            <label for="coral-area">Area (hectares)</label>
+                            <input type="number" id="coral-area" placeholder="0" min="0" step="0.01" oninput="calculateServices()" disabled>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <section class="results-section" id="results">
                 <h2>Results</h2>
-                <div class="results-grid">
-                    <!-- WIO Values Column -->
-                    <div class="results-column">
-                        <h3 class="column-title">WIO Values</h3>
-                        <div class="total-value">
-                            <p class="label">Total Ecosystem Services Value</p>
-                            <p class="value" id="wio-total-value">$0</p>
-                            <p class="per-year">per year</p>
+                
+                <!-- Mangroves Results -->
+                <div class="ecosystem-results" id="mangroves-results" style="display: none;">
+                    <h3 class="ecosystem-title">Mangroves</h3>
+                    <div class="results-grid">
+                        <div class="results-column">
+                            <h3 class="column-title">WIO Values</h3>
+                            <div class="total-value">
+                                <p class="label">Total Ecosystem Services Value</p>
+                                <p class="value" id="mangroves-wio-total">$0</p>
+                                <p class="per-year">per year</p>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Ecosystem Services Breakdown</h4>
+                                <canvas id="mangrovesWioChart"></canvas>
+                            </div>
                         </div>
-
-                        <div class="chart-container">
-                            <h4>Ecosystem Services Breakdown</h4>
-                            <canvas id="wioChart"></canvas>
+                        <div class="results-column">
+                            <h3 class="column-title">Global Values</h3>
+                            <div class="total-value">
+                                <p class="label">Total Ecosystem Services Value</p>
+                                <p class="value" id="mangroves-global-total">$0</p>
+                                <p class="per-year">per year</p>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Ecosystem Services Breakdown</h4>
+                                <canvas id="mangrovesGlobalChart"></canvas>
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Global Values Column -->
-                    <div class="results-column">
-                        <h3 class="column-title">Global Values</h3>
-                        <div class="total-value">
-                            <p class="label">Total Ecosystem Services Value</p>
-                            <p class="value" id="global-total-value">$0</p>
-                            <p class="per-year">per year</p>
+                <!-- Coral Reefs Results -->
+                <div class="ecosystem-results" id="coral-results" style="display: none;">
+                    <h3 class="ecosystem-title">Coral Reefs</h3>
+                    <div class="results-grid">
+                        <div class="results-column">
+                            <h3 class="column-title">WIO Values</h3>
+                            <div class="total-value">
+                                <p class="label">Total Ecosystem Services Value</p>
+                                <p class="value" id="coral-wio-total">$0</p>
+                                <p class="per-year">per year</p>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Ecosystem Services Breakdown</h4>
+                                <canvas id="coralWioChart"></canvas>
+                            </div>
                         </div>
+                        <div class="results-column">
+                            <h3 class="column-title">Global Values</h3>
+                            <div class="total-value">
+                                <p class="label">Total Ecosystem Services Value</p>
+                                <p class="value" id="coral-global-total">$0</p>
+                                <p class="per-year">per year</p>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Ecosystem Services Breakdown</h4>
+                                <canvas id="coralGlobalChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                        <div class="chart-container">
-                            <h4>Ecosystem Services Breakdown</h4>
-                            <canvas id="globalChart"></canvas>
+                <!-- Combined Total -->
+                <div class="ecosystem-results combined-results" id="combined-results" style="display: none;">
+                    <h3 class="ecosystem-title combined-title">Total Economic Value (TEV) - Combined</h3>
+                    <div class="results-grid">
+                        <div class="results-column">
+                            <h3 class="column-title">TEV - WIO</h3>
+                            <div class="total-value">
+                                <p class="label">Total Ecosystem Services Value</p>
+                                <p class="value" id="combined-wio-total">$0</p>
+                                <p class="per-year">per year</p>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Ecosystem Services Breakdown</h4>
+                                <canvas id="combinedWioChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="results-column">
+                            <h3 class="column-title">TEV - Global</h3>
+                            <div class="total-value">
+                                <p class="label">Total Ecosystem Services Value</p>
+                                <p class="value" id="combined-global-total">$0</p>
+                                <p class="per-year">per year</p>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Ecosystem Services Breakdown</h4>
+                                <canvas id="combinedGlobalChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>

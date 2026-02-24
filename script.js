@@ -161,43 +161,60 @@ const globalData = {
     ]
 };
 
-let wioChart = null;
-let globalChart = null;
+let mangrovesWioChart = null;
+let mangrovesGlobalChart = null;
+let coralWioChart = null;
+let coralGlobalChart = null;
+let combinedWioChart = null;
+let combinedGlobalChart = null;
+
+function toggleEcosystem(type) {
+    const checkbox = document.getElementById(`${type}-check`);
+    const areaInput = document.getElementById(`${type}-area`);
+    
+    if (checkbox.checked) {
+        areaInput.disabled = false;
+        areaInput.focus();
+    } else {
+        areaInput.disabled = true;
+        areaInput.value = '';
+    }
+    
+    calculateServices();
+}
 
 function calculateServices() {
-    const hectares = parseFloat(document.getElementById('hectares').value) || 0;
-    
-    // Get selected ecosystems from checkboxes
-    const selectedEcosystems = [];
-    if (document.getElementById('mangroves-check').checked) {
-        selectedEcosystems.push('Mangroves');
-    }
-    if (document.getElementById('coral-check').checked) {
-        selectedEcosystems.push('Coral reefs');
+    const mangrovesChecked = document.getElementById('mangroves-check').checked;
+    const coralChecked = document.getElementById('coral-check').checked;
+    const mangrovesHectares = parseFloat(document.getElementById('mangroves-area').value) || 0;
+    const coralHectares = parseFloat(document.getElementById('coral-area').value) || 0;
+
+    // Show/hide results sections
+    document.getElementById('mangroves-results').style.display = mangrovesChecked && mangrovesHectares > 0 ? 'block' : 'none';
+    document.getElementById('coral-results').style.display = coralChecked && coralHectares > 0 ? 'block' : 'none';
+    document.getElementById('combined-results').style.display = 
+        (mangrovesChecked && mangrovesHectares > 0 && coralChecked && coralHectares > 0) ? 'block' : 'none';
+
+    // Calculate Mangroves
+    if (mangrovesChecked && mangrovesHectares > 0) {
+        calculateEcosystem('Mangroves', mangrovesHectares, 'mangroves');
     }
 
-    // Combine data from all selected ecosystems
-    let wioServices = [];
-    let globalServices = [];
-    
-    selectedEcosystems.forEach(ecosystem => {
-        if (wioData[ecosystem]) {
-            wioServices = wioServices.concat(
-                wioData[ecosystem].map(item => ({
-                    ...item,
-                    service: `${ecosystem} - ${item.service}`
-                }))
-            );
-        }
-        if (globalData[ecosystem]) {
-            globalServices = globalServices.concat(
-                globalData[ecosystem].map(item => ({
-                    ...item,
-                    service: `${ecosystem} - ${item.service}`
-                }))
-            );
-        }
-    });
+    // Calculate Coral Reefs
+    if (coralChecked && coralHectares > 0) {
+        calculateEcosystem('Coral reefs', coralHectares, 'coral');
+    }
+
+    // Calculate Combined
+    if (mangrovesChecked && mangrovesHectares > 0 && coralChecked && coralHectares > 0) {
+        calculateCombined(mangrovesHectares, coralHectares);
+    }
+}
+
+function calculateEcosystem(ecosystemType, hectares, prefix) {
+    // Get data for selected ecosystem
+    const wioServices = wioData[ecosystemType] || [];
+    const globalServices = globalData[ecosystemType] || [];
 
     // Calculate total value for each service - WIO
     const wioServiceData = wioServices.map(item => ({
@@ -222,19 +239,78 @@ function calculateServices() {
     const globalTotal = globalServiceData.reduce((sum, item) => sum + item.value, 0);
 
     // Update total value displays
-    document.getElementById('wio-total-value').textContent = 
+    document.getElementById(`${prefix}-wio-total`).textContent = 
         `$${wioTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-    document.getElementById('global-total-value').textContent = 
+    document.getElementById(`${prefix}-global-total`).textContent = 
         `$${globalTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
     // Update charts
-    updateChart('wio', wioServiceData);
-    updateChart('global', globalServiceData);
+    updateChart(`${prefix}Wio`, wioServiceData);
+    updateChart(`${prefix}Global`, globalServiceData);
 }
 
-function updateChart(type, serviceData) {
-    const canvasId = type === 'wio' ? 'wioChart' : 'globalChart';
-    const ctx = document.getElementById(canvasId).getContext('2d');
+function calculateCombined(mangrovesHectares, coralHectares) {
+    // Combine data from both ecosystems
+    let wioServices = [];
+    let globalServices = [];
+    
+    // Add mangroves data
+    if (wioData['Mangroves']) {
+        wioServices = wioServices.concat(
+            wioData['Mangroves'].map(item => ({
+                ...item,
+                service: `Mangroves - ${item.service}`,
+                value: item.value * mangrovesHectares
+            }))
+        );
+    }
+    if (globalData['Mangroves']) {
+        globalServices = globalServices.concat(
+            globalData['Mangroves'].map(item => ({
+                ...item,
+                service: `Mangroves - ${item.service}`,
+                value: item.value * mangrovesHectares
+            }))
+        );
+    }
+    
+    // Add coral reefs data
+    if (wioData['Coral reefs']) {
+        wioServices = wioServices.concat(
+            wioData['Coral reefs'].map(item => ({
+                ...item,
+                service: `Coral Reefs - ${item.service}`,
+                value: item.value * coralHectares
+            }))
+        );
+    }
+    if (globalData['Coral reefs']) {
+        globalServices = globalServices.concat(
+            globalData['Coral reefs'].map(item => ({
+                ...item,
+                service: `Coral Reefs - ${item.service}`,
+                value: item.value * coralHectares
+            }))
+        );
+    }
+
+    // Calculate totals
+    const wioTotal = wioServices.reduce((sum, item) => sum + item.value, 0);
+    const globalTotal = globalServices.reduce((sum, item) => sum + item.value, 0);
+
+    // Update total value displays
+    document.getElementById('combined-wio-total').textContent = 
+        `$${wioTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    document.getElementById('combined-global-total').textContent = 
+        `$${globalTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+    // Update charts
+    updateChart('combinedWio', wioServices);
+    updateChart('combinedGlobal', globalServices);
+}
+
+function updateChart(chartId, serviceData) {
+    const ctx = document.getElementById(`${chartId}Chart`).getContext('2d');
 
     // Filter out zero values
     const filteredData = serviceData.filter(item => item.value > 0);
@@ -258,8 +334,18 @@ function updateChart(type, serviceData) {
         '#e76f51'  // Coral
     ];
 
+    // Get the correct chart reference based on chartId
+    let chartRef;
+    switch(chartId) {
+        case 'mangrovesWio': chartRef = mangrovesWioChart; break;
+        case 'mangrovesGlobal': chartRef = mangrovesGlobalChart; break;
+        case 'coralWio': chartRef = coralWioChart; break;
+        case 'coralGlobal': chartRef = coralGlobalChart; break;
+        case 'combinedWio': chartRef = combinedWioChart; break;
+        case 'combinedGlobal': chartRef = combinedGlobalChart; break;
+    }
+
     // Destroy previous chart if it exists
-    const chartRef = type === 'wio' ? wioChart : globalChart;
     if (chartRef) {
         chartRef.destroy();
     }
@@ -287,7 +373,7 @@ function updateChart(type, serviceData) {
                         font: {
                             size: 12
                         },
-                        color: '#003049',
+                        color: chartId.startsWith('combined') ? 'white' : '#003049',
                         usePointStyle: true,
                         pointStyle: 'circle'
                     },
@@ -333,10 +419,13 @@ function updateChart(type, serviceData) {
     });
 
     // Store the chart reference
-    if (type === 'wio') {
-        wioChart = newChart;
-    } else {
-        globalChart = newChart;
+    switch(chartId) {
+        case 'mangrovesWio': mangrovesWioChart = newChart; break;
+        case 'mangrovesGlobal': mangrovesGlobalChart = newChart; break;
+        case 'coralWio': coralWioChart = newChart; break;
+        case 'coralGlobal': coralGlobalChart = newChart; break;
+        case 'combinedWio': combinedWioChart = newChart; break;
+        case 'combinedGlobal': combinedGlobalChart = newChart; break;
     }
 }
 
